@@ -1,0 +1,209 @@
+{
+ "note": "Added by hand on 2026-09-29 (one targeted web search per cluster) because the automated per-cluster literature agents did not finish. Lighter checking than the agent-verified papers: each entry cites the page the search returned; confirm details in the paper before quoting.",
+ "cluster_status": [
+  {
+   "cluster": "NGC5466",
+   "tail_status": "long tail/stream confirmed",
+   "evidence_summary": "Long tidal tails first found in SDSS (Belokurov+2006; Grillmair & Johnson 2006). Gaia-era work traces the stream much further: Jensen+2021 (UNIONS + Gaia) and Yang+2022 (Gaia, SDSS/SEGUE, LAMOST), who follow it over roughly 60 deg using stars confirmed with radial velocities.",
+   "conflicting_claims": "",
+   "key_refs": [
+    "Jensen2021",
+    "Yang2022NGC5466"
+   ],
+   "gaia_feasibility": "Excellent: high latitude (b = 74 deg), 16 kpc.",
+   "open_question": "",
+   "sources": [
+    "https://academic.oup.com/mnras/article/513/1/853/6556019",
+    "https://www.osti.gov/pages/biblio/1817272-uncovering-fossils-distant-milky-way-unions-ngc-nbsp-its-stellar-stream"
+   ]
+  },
+  {
+   "cluster": "NGC3201",
+   "tail_status": "long tail/stream confirmed",
+   "evidence_summary": "Palau & Miralda-Escude 2021 found a stream of about 140 deg in Gaia DR2 with a maximum-likelihood method, and matched it to the Gjoll stream (Ibata+2019). Hansen+2020 confirmed the link with chemical abundances.",
+   "conflicting_claims": "",
+   "key_refs": [
+    "PalauMiraldaEscude2021"
+   ],
+   "gaia_feasibility": "Hard near the cluster (b = 8.6 deg, crowded), but the trailing arm passes within 3.2 kpc of the Sun.",
+   "open_question": "Near-cluster part of the tails is less studied than the far stream.",
+   "sources": [
+    "https://arxiv.org/abs/2010.14381",
+    "https://academic.oup.com/mnras/article-abstract/504/2/2727/6226652"
+   ]
+  },
+  {
+   "cluster": "NGC4590",
+   "tail_status": "long tail/stream confirmed",
+   "evidence_summary": "Palau & Miralda-Escude 2019 detected a long stream from M68 in Gaia data, stretching across the northern Galactic hemisphere. It matches the Fjorm stream found independently by Ibata, Malhan & Martin 2019. The stream does not visibly connect to the cluster.",
+   "conflicting_claims": "",
+   "key_refs": [
+    "PalauMiraldaEscude2019"
+   ],
+   "gaia_feasibility": "Good (b = 36 deg, 10 kpc), but the stream is far from the cluster on the sky.",
+   "open_question": "Why is the near-cluster part so faint?",
+   "sources": [
+    "https://dx.doi.org/10.1093/mnras/stz1790"
+   ]
+  },
+  {
+   "cluster": "NGC7099",
+   "tail_status": "contested/conflicting",
+   "evidence_summary": "Sollima 2020 (Gaia DR2) reports tails extending more than 10 deg, on both sides. Piatti 2020 calls the tails 'elusive' in deep imaging.",
+   "conflicting_claims": "Sollima 2020 (yes, over 10 deg) vs Piatti 2020 (elusive). Our v2 search finds a tail at 4.4 sigma, above all 8 controls, which supports Sollima.",
+   "key_refs": [
+    "Sollima2020",
+    "Piatti2020NGC7099"
+   ],
+   "gaia_feasibility": "Good (b = -47 deg, 8.5 kpc).",
+   "open_question": "Settle whether the tails are real and how long they are.",
+   "sources": [
+    "https://arxiv.org/pdf/2009.04290",
+    "https://doi.org/10.1093/mnras/staa1209"
+   ]
+  },
+  {
+   "cluster": "NGC2298",
+   "tail_status": "tails detected (short/near cluster)",
+   "evidence_summary": "Balbinot+2011 reported tidal tails in deep photometry. Sollima 2020 found tails in Gaia DR2 that reach the edge of his 5-deg field.",
+   "conflicting_claims": "",
+   "key_refs": [
+    "Balbinot2011",
+    "Sollima2020"
+   ],
+   "gaia_feasibility": "Moderate (b = -16 deg, 9.8 kpc).",
+   "open_question": "",
+   "sources": [
+    "https://academic.oup.com/mnras/article-abstract/416/1/393/1211626",
+    "https://doi.org/10.1093/mnras/staa1209"
+   ]
+  },
+  {
+   "cluster": "NGC6362",
+   "tail_status": "tails detected (short/near cluster)",
+   "evidence_summary": "Sollima 2020 lists NGC 6362 among the new Gaia DR2 tail detections not previously seen at comparable significance.",
+   "conflicting_claims": "",
+   "key_refs": [
+    "Sollima2020"
+   ],
+   "gaia_feasibility": "Moderate (b = -18 deg, 7.6 kpc).",
+   "open_question": "Only one detection so far.",
+   "sources": [
+    "https://doi.org/10.1093/mnras/staa1209"
+   ]
+  },
+  {
+   "cluster": "NGC1261",
+   "tail_status": "extra-tidal halo/envelope only",
+   "evidence_summary": "Described as having an extra-tidal envelope (Kuzma+2018), with a reported possible tail about 5 deg long.",
+   "conflicting_claims": "Envelope vs tail.",
+   "key_refs": [
+    "Kuzma2018",
+    "Sollima2020"
+   ],
+   "gaia_feasibility": "Good (b = -52 deg, 16 kpc).",
+   "open_question": "Envelope or tail?",
+   "sources": [
+    "https://doi.org/10.1093/mnras/staa1209"
+   ]
+  },
+  {
+   "cluster": "NGC5053",
+   "tail_status": "contested/conflicting",
+   "evidence_summary": "Lauchner+2006 claimed a tidal tail in SDSS. Deeper photometry by Carballo-Bello+2012/2014 does not support significant extra-tidal material. A bridge to NGC 5024 was claimed (Chun+2010) but not confirmed.",
+   "conflicting_claims": "Lauchner+2006 (tail) vs Carballo-Bello+2012/2014 (no significant material).",
+   "key_refs": [
+    "Lauchner2006",
+    "CarballoBello2014"
+   ],
+   "gaia_feasibility": "Good (b = 79 deg, 17.5 kpc), but NGC 5024 sits 1 deg away with nearly the same motion; it must be masked.",
+   "open_question": "Is there a tail, and a bridge to NGC 5024?",
+   "sources": [
+    "https://iopscience.iop.org/article/10.3847/1538-3881/ab930b"
+   ]
+  },
+  {
+   "cluster": "NGC7492",
+   "tail_status": "tails detected (short/near cluster)",
+   "evidence_summary": "Navarrete+2017 found tails about 3.5 deg (1.5 kpc) long with Pan-STARRS1, separated from the Sagittarius stream that overlaps the field. A July 2026 preprint ('Neighbors, Not Kin') reports kinematic evidence for the tails along the Sagittarius stream.",
+   "conflicting_claims": "Overlap with the Sagittarius stream makes separation hard.",
+   "key_refs": [
+    "Navarrete2017"
+   ],
+   "gaia_feasibility": "Hard: 24 kpc, so few stars are above the Gaia limit.",
+   "open_question": "",
+   "sources": [
+    "https://arxiv.org/abs/1705.04324",
+    "https://arxiv.org/pdf/2607.23829"
+   ]
+  }
+ ],
+ "papers": [
+  {
+   "key": "PalauMiraldaEscude2021",
+   "authors": "C. G. Palau, J. Miralda-Escude",
+   "year": 2021,
+   "title": "The tidal stream generated by the globular cluster NGC 3201",
+   "journal": "MNRAS 504, 2727",
+   "arxiv": "2010.14381",
+   "claim": "A roughly 140-degree stream from NGC 3201 is found in Gaia DR2 with a maximum-likelihood method. It is identified with the Gjoll stream.",
+   "status": "supported",
+   "verified": "arXiv-checked"
+  },
+  {
+   "key": "PalauMiraldaEscude2019",
+   "authors": "C. G. Palau, J. Miralda-Escude",
+   "year": 2019,
+   "title": "Statistical detection of a tidal stream associated with the globular cluster M68 using Gaia data",
+   "journal": "MNRAS (2019), doi:10.1093/mnras/stz1790",
+   "arxiv": "",
+   "claim": "A long tidal stream from M68 is found in Gaia data. It matches the Fjorm stream.",
+   "status": "supported",
+   "verified": "search-checked"
+  },
+  {
+   "key": "Piatti2020NGC7099",
+   "authors": "A. E. Piatti, J. A. Carballo-Bello, M. D. Mora, C. Cenzano, C. Navarrete, M. Catelan",
+   "year": 2020,
+   "title": "The elusive tidal tails of the Milky Way globular cluster NGC 7099",
+   "journal": "A&A (2020)",
+   "arxiv": "2009.04290",
+   "claim": "Deep imaging finds that NGC 7099's tidal tails are elusive, contrary to the Gaia DR2 detection.",
+   "status": "contested",
+   "verified": "arXiv-checked"
+  },
+  {
+   "key": "Navarrete2017",
+   "authors": "C. Navarrete, V. Belokurov, S. E. Koposov",
+   "year": 2017,
+   "title": "The discovery of tidal tails around the globular cluster NGC 7492 with Pan-STARRS1",
+   "journal": "ApJL (2017)",
+   "arxiv": "1705.04324",
+   "claim": "Tails about 3.5 deg (1.5 kpc) long are found with a multi-band CMD matched filter, separated from the Sagittarius stream.",
+   "status": "supported",
+   "verified": "arXiv-checked"
+  },
+  {
+   "key": "Balbinot2011",
+   "authors": "E. Balbinot, B. X. Santiago, L. N. da Costa, M. Makler, M. A. G. Maia",
+   "year": 2011,
+   "title": "The tidal tails of NGC 2298",
+   "journal": "MNRAS 416, 393",
+   "arxiv": "1105.1933",
+   "claim": "Reports tidal tails around NGC 2298.",
+   "status": "supported",
+   "verified": "arXiv-checked"
+  },
+  {
+   "key": "Yang2022NGC5466",
+   "authors": "Y. Yang, J.-K. Zhao, M. N. Ishigaki, J.-Z. Zhou, C.-Q. Yang, X.-X. Xue, X.-H. Ye, G. Zhao",
+   "year": 2022,
+   "title": "Revisit NGC 5466 tidal stream with Gaia, SDSS/SEGUE, and LAMOST",
+   "journal": "MNRAS 513, 853",
+   "arxiv": "2203.13414",
+   "claim": "11 stream members are confirmed with radial velocities, 7 of them new, and the stream is traced over about 60 deg.",
+   "status": "supported",
+   "verified": "arXiv-checked"
+  }
+ ]
+}

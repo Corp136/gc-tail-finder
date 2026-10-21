@@ -1,0 +1,320 @@
+{
+ "alignment": {
+  "tail_sig>=0.0": [
+   {
+    "ref": "orbit (Sun's motion removed)",
+    "n": 53,
+    "mean_angle": 39.0,
+    "median_angle": 38.7,
+    "n_below_30": 18,
+    "frac_below_30": 0.34,
+    "p_binomial_below30": 0.513,
+    "p_mean_smaller_than_random": 0.0461,
+    "p_ks_uniform": 0.0482
+   },
+   {
+    "ref": "raw proper motion (July pilot)",
+    "n": 53,
+    "mean_angle": 49.0,
+    "median_angle": 48.0,
+    "n_below_30": 16,
+    "frac_below_30": 0.302,
+    "p_binomial_below30": 0.733,
+    "p_mean_smaller_than_random": 0.868,
+    "p_ks_uniform": 0.528
+   },
+   {
+    "ref": "direction to Galactic Centre",
+    "n": 53,
+    "mean_angle": 31.7,
+    "median_angle": 27.8,
+    "n_below_30": 27,
+    "frac_below_30": 0.509,
+    "p_binomial_below30": 0.00603,
+    "p_mean_smaller_than_random": 0.0002,
+    "p_ks_uniform": 2.69e-05
+   }
+  ],
+  "tail_sig>=1.5": [
+   {
+    "ref": "orbit (Sun's motion removed)",
+    "n": 28,
+    "mean_angle": 36.3,
+    "median_angle": 36.6,
+    "n_below_30": 11,
+    "frac_below_30": 0.393,
+    "p_binomial_below30": 0.314,
+    "p_mean_smaller_than_random": 0.0407,
+    "p_ks_uniform": 0.212
+   },
+   {
+    "ref": "raw proper motion (July pilot)",
+    "n": 28,
+    "mean_angle": 49.5,
+    "median_angle": 51.5,
+    "n_below_30": 8,
+    "frac_below_30": 0.286,
+    "p_binomial_below30": 0.765,
+    "p_mean_smaller_than_random": 0.823,
+    "p_ks_uniform": 0.54
+   },
+   {
+    "ref": "direction to Galactic Centre",
+    "n": 28,
+    "mean_angle": 32.5,
+    "median_angle": 28.4,
+    "n_below_30": 14,
+    "frac_below_30": 0.5,
+    "p_binomial_below30": 0.0503,
+    "p_mean_smaller_than_random": 0.00555,
+    "p_ks_uniform": 0.0217
+   }
+  ],
+  "tail_sig>=2.0": [
+   {
+    "ref": "orbit (Sun's motion removed)",
+    "n": 20,
+    "mean_angle": 33.3,
+    "median_angle": 35.3,
+    "n_below_30": 9,
+    "frac_below_30": 0.45,
+    "p_binomial_below30": 0.191,
+    "p_mean_smaller_than_random": 0.0209,
+    "p_ks_uniform": 0.224
+   },
+   {
+    "ref": "raw proper motion (July pilot)",
+    "n": 20,
+    "mean_angle": 50.1,
+    "median_angle": 58.3,
+    "n_below_30": 5,
+    "frac_below_30": 0.25,
+    "p_binomial_below30": 0.848,
+    "p_mean_smaller_than_random": 0.807,
+    "p_ks_uniform": 0.5
+   },
+   {
+    "ref": "direction to Galactic Centre",
+    "n": 20,
+    "mean_angle": 29.8,
+    "median_angle": 21.5,
+    "n_below_30": 11,
+    "frac_below_30": 0.55,
+    "p_binomial_below30": 0.0376,
+    "p_mean_smaller_than_random": 0.0038,
+    "p_ks_uniform": 0.0254
+   }
+  ],
+  "tail_sig>=3.0": [
+   {
+    "ref": "orbit (Sun's motion removed)",
+    "n": 10,
+    "mean_angle": 25.9,
+    "median_angle": 24.3,
+    "n_below_30": 6,
+    "frac_below_30": 0.6,
+    "p_binomial_below30": 0.0766,
+    "p_mean_smaller_than_random": 0.00935,
+    "p_ks_uniform": 0.0892
+   },
+   {
+    "ref": "raw proper motion (July pilot)",
+    "n": 10,
+    "mean_angle": 46.8,
+    "median_angle": 49.5,
+    "n_below_30": 3,
+    "frac_below_30": 0.3,
+    "p_binomial_below30": 0.701,
+    "p_mean_smaller_than_random": 0.583,
+    "p_ks_uniform": 0.996
+   },
+   {
+    "ref": "direction to Galactic Centre",
+    "n": 10,
+    "mean_angle": 29.0,
+    "median_angle": 18.2,
+    "n_below_30": 6,
+    "frac_below_30": 0.6,
+    "p_binomial_below30": 0.0766,
+    "p_mean_smaller_than_random": 0.027,
+    "p_ks_uniform": 0.065
+   }
+  ]
+ },
+ "controls_alignment": [
+  {
+   "ref": "CONTROLS vs orbit",
+   "n": 419,
+   "mean_angle": 42.7,
+   "median_angle": 40.5,
+   "n_below_30": 145,
+   "frac_below_30": 0.346,
+   "p_binomial_below30": 0.307,
+   "p_mean_smaller_than_random": 0.0326,
+   "p_ks_uniform": 0.0564
+  },
+  {
+   "ref": "CONTROLS vs Galactic Centre",
+   "n": 419,
+   "mean_angle": 41.2,
+   "median_angle": 38.5,
+   "n_below_30": 173,
+   "frac_below_30": 0.413,
+   "p_binomial_below30": 0.000402,
+   "p_mean_smaller_than_random": 0.0015,
+   "p_ks_uniform": 0.00234
+  }
+ ],
+ "paired_vs_controls": {
+  "orbit": {
+   "n": 53,
+   "median_diff_deg": -1.2,
+   "frac_real_closer": 0.547,
+   "p_wilcoxon": 0.278
+  },
+  "gc": {
+   "n": 53,
+   "median_diff_deg": -9.3,
+   "frac_real_closer": 0.623,
+   "p_wilcoxon": 0.0149
+  }
+ },
+ "orbit_vs_gc_directions": {
+  "ref": "orbit direction vs Galactic-Centre direction",
+  "n": 53,
+  "mean_angle": 38.7,
+  "median_angle": 33.5,
+  "n_below_30": 25,
+  "frac_below_30": 0.472,
+  "p_binomial_below30": 0.0253,
+  "p_mean_smaller_than_random": 0.0402,
+  "p_ks_uniform": 0.157
+ },
+ "s_shape": {
+  "n": 22,
+  "clusters": [
+   "NGC1261",
+   "NGC2298",
+   "NGC2419",
+   "NGC288",
+   "NGC362",
+   "NGC5286",
+   "NGC5466",
+   "NGC5634",
+   "NGC5824",
+   "NGC5897",
+   "NGC5904",
+   "NGC6205",
+   "NGC6218",
+   "NGC6341",
+   "NGC6362",
+   "NGC6426",
+   "NGC6809",
+   "NGC7078",
+   "NGC7099",
+   "NGC7492",
+   "Pal11",
+   "Pal5"
+  ],
+  "inner_vs_gc_median": 27.2,
+  "inner_vs_orbit_median": 42.1,
+  "outer_vs_orbit_median": 48.1,
+  "p_inner_closer_to_gc_than_orbit": 0.0397
+ },
+ "vs_starstream": {
+  "high quality": {
+   "excess": 6,
+   "none": 22,
+   "tail": 4,
+   "unreliable": 0
+  },
+  "low quality": {
+   "excess": 3,
+   "none": 13,
+   "tail": 1,
+   "unreliable": 7
+  },
+  "no stream": {
+   "excess": 0,
+   "none": 4,
+   "tail": 0,
+   "unreliable": 3
+  }
+ },
+ "predictors": {
+  "tail_sig": {
+   "mass_lost_frac": {
+    "n": 53,
+    "rho": 0.079,
+    "p": 0.576
+   },
+   "R_peri": {
+    "n": 53,
+    "rho": -0.233,
+    "p": 0.0927
+   },
+   "filling": {
+    "n": 53,
+    "rho": -0.02,
+    "p": 0.888
+   },
+   "R_sun": {
+    "n": 53,
+    "rho": -0.321,
+    "p": 0.0193
+   },
+   "mdot_frac_per_gyr": {
+    "n": 31,
+    "rho": -0.095,
+    "p": 0.611
+   },
+   "mass": {
+    "n": 53,
+    "rho": 0.022,
+    "p": 0.874
+   },
+   "ecc": {
+    "n": 53,
+    "rho": -0.055,
+    "p": 0.698
+   }
+  },
+  "xt_sig": {
+   "mass_lost_frac": {
+    "n": 53,
+    "rho": 0.22,
+    "p": 0.114
+   },
+   "R_peri": {
+    "n": 53,
+    "rho": -0.171,
+    "p": 0.222
+   },
+   "filling": {
+    "n": 53,
+    "rho": 0.113,
+    "p": 0.421
+   },
+   "R_sun": {
+    "n": 53,
+    "rho": -0.171,
+    "p": 0.222
+   },
+   "mdot_frac_per_gyr": {
+    "n": 31,
+    "rho": 0.038,
+    "p": 0.841
+   },
+   "mass": {
+    "n": 53,
+    "rho": -0.166,
+    "p": 0.236
+   },
+   "ecc": {
+    "n": 53,
+    "rho": 0.209,
+    "p": 0.133
+   }
+  }
+ }
+}

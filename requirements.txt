@@ -1,0 +1,12 @@
+# Python packages used by the pipeline (tested on Python 3.12-3.14)
+numpy>=2.0
+scipy>=1.13
+pandas>=2.2
+astropy>=6.1
+astropy-healpix>=1.0  # step 3: the 47 Tuc / SMC field has skipped sky tiles to mask out
+matplotlib>=3.9
+pyvo>=1.5            # Gaia TAP queries (step 2, verify_mirror)
+astroquery>=0.4.7    # membership_filter.py (Gaia archive)
+python-pptx>=1.0     # make_tail_deck.py
+pymupdf>=1.24        # reading PDFs for QA / consistency checks
+python-docx>=1.1     # vsigma_study/make_explainer_docx.py
