@@ -162,7 +162,7 @@ def evidence_png(cid):
     ax.barh(y, vals, color=[WARM] + ["#3a4664"] * len(cs), height=0.7)
     ax.axvline(3, color=DIM, ls="--", lw=1); ax.text(3.05, len(vals) - 0.4, "detection bar (3σ)", color=DIM, fontsize=9)
     ax.set_yticks(y, labs, fontsize=9.5); ax.set_xlabel("strength of a two-sided pattern (σ)")
-    ax.set_title("1 · Do the 8 fake clusters show it too? (warning check)", loc="left", fontsize=12)
+    ax.set_title("1 · Real cluster vs 8 fake clusters", loc="left", fontsize=12)
     ax.set_xlim(0, max(4.2, max(vals) * 1.15))
     # (2) colours
     ax = axes[1]
@@ -173,7 +173,7 @@ def evidence_png(cid):
         ax.fill_betweenx(G, col - w, col + w, color=COOL, alpha=0.15, lw=0, label="cluster sequence (accepted band)")
     ax.scatter(tc["bp_rp"], tc["G"], s=12, color=WARM2, lw=0, label=f"extra stars outside ({len(tc['G'])})")
     ax.invert_yaxis(); ax.set_xlabel("colour  (bluer ← BP−RP → redder)"); ax.set_ylabel("brightness  G  (fainter ↓)")
-    ax.set_title("2 · Same kind of stars as the cluster?", loc="left", fontsize=12)
+    ax.set_title("2 · Same kind of stars?", loc="left", fontsize=12)
     ax.legend(fontsize=8.5, loc="upper right", markerscale=1.5)
     # (3) how far out
     ax = axes[2]
@@ -189,7 +189,7 @@ def evidence_png(cid):
     ax.axvline(1, color=WARM, ls="--", lw=1.2); ax.text(1.05, 0.95, "tidal\nboundary", transform=ax.get_xaxis_transform(),
                                                          color=WARM, fontsize=9, va="top")
     ax.set_xlabel("distance from centre  (in tidal radii)"); ax.set_ylabel("extra stars per square degree")
-    ax.set_title("3 · How far out do extra stars reach?", loc="left", fontsize=12)
+    ax.set_title("3 · How far out?", loc="left", fontsize=12)
     fig.savefig(FIG / "evidence" / f"{cid}.png"); plt.close(fig)
 
 
