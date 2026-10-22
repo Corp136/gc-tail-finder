@@ -26,6 +26,27 @@ What is NEW compared with tidal_study/tidal_pipeline.py (July pilot):
   * BACKGROUND: a smooth 2-D surface fitted to the whole field (with the
     cluster and any bright excess masked), instead of "the field edge".
   * PM cut scaled by each star's own error + the cluster's internal motion.
+  * FOLLOW THE ORBIT (2026-10-23, the v3 fields of up to 10 deg): far from the cluster a
+    tail star no longer moves exactly like the cluster, and it sits at a different
+    distance. Each star is now compared with the nearest point of the cluster's orbit
+    (skymath.orbit_track, MWPotential2014): the motion cut is centred on the orbit's
+    proper motion there, the parallax cut on its distance, and the star's magnitude is
+    corrected for the distance difference before the colour-magnitude cut. The control
+    samples get the same correction. --no-drift switches it off (for comparisons).
+    It is only used when the field's download window is wide enough for it (window
+    >= 2 + the orbit's drift, which is how the v3 windows were sized): otherwise the
+    shifted cut would reach for stars that were never downloaded, and the fake clusters,
+    already 1.3 mas/yr off-centre, would lose stars first (the trap found by
+    study_orbit_track.py, task Q8). The six clusters that kept their old, narrower
+    downloads therefore use the fixed cut, as before.
+  * TEST RADIUS (2026-10-23): the straight-line and shape tests look out to at most
+    TEST_RMAX = 5 deg, the largest radius the first version used. On the 10-deg fields the
+    line statistic peaks at 4-5 deg for every tail checked (Pal 5, NGC 5466, M5, M30,
+    NGC 362) and falls further out, where a tail has thinned or bent away from a straight
+    line and the extra sky only adds noise (Pal 5: 7.0 sigma out to 4 deg, 2.0 out to
+    9 deg). The rest of the field is still used: for the background, for the
+    orbit-following cuts, and for a separate "far" zone (5 deg to the edge) whose line
+    strength is reported as tail_sig_far.
 
 Numbers reported per cluster (results/tails/<cid>.json):
   tail_sig        how strongly the extra stars line up along one axis,
@@ -55,6 +76,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+import skymath
+
 HERE = Path(__file__).parent
 FIELDS = HERE / "gaia_fields"
 # Full census (2026-10-20): fields beyond the first 63 live in a local, unsynced folder
@@ -62,15 +85,31 @@ FIELDS = HERE / "gaia_fields"
 EXTRA_FIELDS = Path(os.environ.get("TIDAL_EXTRA_FIELDS", str(Path.home() / "GaiaData" / "gaia_fields")))
 
 
+# Ideal search sizes (2026-10-23, plan_search_size.py): catalogs/field_plan_v3.csv lists the
+# clusters in the study and where each field lives - "v3" fields (re-downloaded at the ideal
+# radius) in a local, unsynced folder, "v1" fields (kept at today's size) in gaia_fields/.
+# --v1 ignores the plan and searches the original 63 fields as before.
+FIELDS_V3 = Path(os.environ.get("TIDAL_FIELDS_V3", str(Path.home() / "GaiaData" / "fields_v3")))
+PLAN_V3 = HERE / "catalogs" / "field_plan_v3.csv"
+_V3 = pd.read_csv(PLAN_V3).set_index("id") if PLAN_V3.exists() and "--v1" not in sys.argv else None
+DRIFT = "--no-drift" not in sys.argv
+
+
 def field_file(cid, suffix):
-    """gaia_fields/<cid><suffix> if it exists, else the same name in EXTRA_FIELDS."""
+    """The v3 field if the plan says so; else gaia_fields/<cid><suffix> if it exists,
+    else the same name in EXTRA_FIELDS."""
+    if _V3 is not None and cid in _V3.index and _V3.loc[cid, "source"] == "v3":
+        return FIELDS_V3 / f"{cid}{suffix}"
     f = FIELDS / f"{cid}{suffix}"
     return f if f.exists() or not (EXTRA_FIELDS / f"{cid}{suffix}").exists() else EXTRA_FIELDS / f"{cid}{suffix}"
 
 
 def all_field_ids(include_extra=None):
-    """The clusters step 3 searches by default: the 63 fields in gaia_fields/. The full-census
-    fields in EXTRA_FIELDS are added only with --with-extra (or include_extra=True)."""
+    """The clusters step 3 searches by default: the clusters in the study (field_plan_v3.csv)
+    whose field is on disk. With --v1: the 63 fields in gaia_fields/, plus the full-census
+    fields in EXTRA_FIELDS with --with-extra (or include_extra=True)."""
+    if _V3 is not None and not include_extra:
+        return sorted(c for c in _V3.index[_V3["in_study"]] if field_file(c, "_field.csv.gz").exists())
     if include_extra is None:
         include_extra = "--with-extra" in sys.argv
     dirs = (FIELDS, EXTRA_FIELDS) if include_extra else (FIELDS,)
@@ -79,6 +118,8 @@ def all_field_ids(include_extra=None):
 OUT = HERE / "results" / "tails"
 K = 4.74047
 G_MAX = 20.0             # uniform depth: fainter than this Gaia's scan pattern dominates
+NPIX = 90                # map squares across the field (side study study_bin_size.py changes it)
+TEST_RMAX = 5.0          # deg: outer limit of the line and shape tests (see the header)
 # 8 fake-cluster PM centres on a ring 1.3 mas/yr around the real one
 CONTROL_OFFSETS = [(1.3 * np.cos(a), 1.3 * np.sin(a)) for a in np.radians(np.arange(0, 360, 45))]
 
@@ -161,10 +202,12 @@ def cmd_locus(sel_inner):
     return np.array(mids), np.array(med), np.array(wid)
 
 
-def cmd_select(df, mids, med, wid):
+def cmd_select(df, mids, med, wid, dG=None):
+    """dG: how much fainter (positive) each star looks than it would at the cluster's own
+    distance; it is subtracted first (orbit-following, see the header)."""
     if len(mids) < 3:
         return np.ones(len(df), bool)
-    g = df["phot_g_mean_mag"].to_numpy()
+    g = df["phot_g_mean_mag"].to_numpy() - (0.0 if dG is None else dG)
     inside = (g >= mids.min() - 0.3) & (g <= mids.max() + 0.3)
     col = np.interp(g, mids, med); w = np.interp(g, mids, wid)
     return inside & (np.abs(df["bp_rp"].to_numpy() - col) < w)
@@ -420,6 +463,28 @@ def neighbour_masks(cid, row, R, master_all):
     return out
 
 
+def orbit_expectation(row, R, x, y):
+    """For stars at (x, y): the proper motion and distance of the nearest point of the
+    cluster's orbit inside the field (ahead or behind), and the largest drift there."""
+    from scipy.spatial import cKDTree
+    tr = skymath.orbit_track(row.ra, row.dec, row.R_sun, row.pmra, row.pmdec, row.rv, radius=R + 1.0)
+    tx, ty = skymath.gnomonic(tr["ra"], tr["dec"], row.ra, row.dec)
+    k = cKDTree(np.column_stack([tx, ty])).query(np.column_stack([x, y]))[1]
+    dra, ddec = tr["pmra"][k] - tr["pmra"][0], tr["pmdec"][k] - tr["pmdec"][0]
+    # the drift is measured up to where the orbit first leaves the field on each side, as
+    # plan_search_size.py did when it sized the download window
+    r = np.hypot(tx, ty)
+    inside = np.zeros(len(r), bool)
+    for side in (1, -1):
+        idx = np.nonzero(tr["side"] == side)[0]
+        out = np.nonzero(r[idx] > R)[0]
+        inside[idx[:out[0]] if len(out) else idx] = True
+    inside[0] = True
+    drift = float(np.max(np.hypot(tr["pmra"][inside] - tr["pmra"][0], tr["pmdec"][inside] - tr["pmdec"][0])))
+    dd = float(np.max(np.abs(tr["d"][inside] / tr["d"][0] - 1)))
+    return (row.pmra + dra, row.pmdec + ddec), tr["d"][k] * row.R_sun / tr["d"][0], drift, dd
+
+
 def prepare(cid, row, master_all=None):
     """Everything up to (and including) the choice of smoothing: the star
     cuts, the real + control samples, the map grid. Shared by analyze() and
@@ -436,18 +501,30 @@ def prepare(cid, row, master_all=None):
     rt = float(row.r_t_deg); d = float(row.R_sun)
     sig0 = float(row.sig0) if np.isfinite(row.sig0) else 5.0
     pm0 = (float(row.pmra), float(row.pmdec))
-    base = plx_select(df, d)
-    in_pm = pm_select(df, pm0, d, sig0)
+    use_drift, why = DRIFT, None if DRIFT else "switched off (--no-drift)"
+    if DRIFT:
+        pm_exp, d_exp, drift, ddist = orbit_expectation(row, R, df["x"].to_numpy(), df["y"].to_numpy())
+        box = float(meta["pm_box"]) if meta else 2.0
+        if box < 2.0 + drift - 0.1:              # the plan rounded windows to 0.1 mas/yr
+            use_drift, why = False, (f"download window +-{box:g} mas/yr is narrower than 2 + the orbit's "
+                                     f"drift of {drift:.2f} mas/yr: fixed cut used")
+    if use_drift:
+        dG = 5 * np.log10(d_exp / d)
+    else:
+        pm_exp, d_exp, dG = pm0, d, None
+        drift, ddist = (drift, ddist) if DRIFT else (0.0, 0.0)
+    base = plx_select(df, d_exp)
+    in_pm = pm_select(df, pm_exp, d_exp, sig0)
     inner = df[base & in_pm & (df["r"] < 0.5 * rt) & (df["r"] > 0.3 * row.r_hl_deg)]
     if len(inner) < 60:
         inner = df[base & in_pm & (df["r"] < rt)]
     mids, med, wid = cmd_locus(inner)
-    in_cmd = cmd_select(df, mids, med, wid)
+    in_cmd = cmd_select(df, mids, med, wid, dG)
     cand = df[base & in_pm & in_cmd]
-    near_cluster_pm = pm_select(df, pm0, d, sig0, chi2_max=11.8)
-    controls = [df[base & pm_select(df, (pm0[0] + dx, pm0[1] + dy), d, sig0) & in_cmd & ~near_cluster_pm]
+    near_cluster_pm = pm_select(df, pm_exp, d_exp, sig0, chi2_max=11.8)
+    controls = [df[base & pm_select(df, (pm_exp[0] + dx, pm_exp[1] + dy), d_exp, sig0) & in_cmd & ~near_cluster_pm]
                 for dx, dy in CONTROL_OFFSETS]
-    npix = 90
+    npix = NPIX
     edges = np.linspace(-R, R, npix + 1)
     pix = edges[1] - edges[0]
     cen = 0.5 * (edges[:-1] + edges[1:])
@@ -459,10 +536,7 @@ def prepare(cid, row, master_all=None):
     # sky tiles the download had to skip (47 Tuc / SMC): mask them like a neighbour
     mt = field_file(cid, "_missing_tiles.json")
     if mt.exists():
-        from astropy_healpix import HEALPix
-        import astropy.units as u
         info = json.loads(mt.read_text(encoding="utf-8"))
-        hp = HEALPix(nside=2 ** info["level"], order="nested")
         bad = set(info["tiles"])
         # pixel centres back to RA/Dec (inverse gnomonic), then their tile number
         xr, yr = np.radians(X), np.radians(Y)
@@ -471,10 +545,10 @@ def prepare(cid, row, master_all=None):
         with np.errstate(invalid="ignore", divide="ignore"):
             dec_p = np.arcsin(np.cos(c) * np.sin(d0) + np.where(rho > 0, yr * np.sin(c) * np.cos(d0) / rho, 0))
             ra_p = a0 + np.arctan2(xr * np.sin(c), rho * np.cos(d0) * np.cos(c) - yr * np.sin(d0) * np.sin(c))
-        tiles = hp.lonlat_to_healpix(np.degrees(ra_p).ravel() * u.deg, np.degrees(dec_p).ravel() * u.deg).reshape(X.shape)
+        tiles = skymath.ang2pix_nest(info["level"], np.degrees(ra_p).ravel(), np.degrees(dec_p).ravel()).reshape(X.shape)
         inside &= ~np.isin(tiles, list(bad))
         # and drop any stars there (none were downloaded, but keep it exact)
-        st = hp.lonlat_to_healpix(df["ra"].to_numpy() * u.deg, df["dec"].to_numpy() * u.deg)
+        st = skymath.ang2pix_nest(info["level"], df["ra"].to_numpy(), df["dec"].to_numpy())
         keep = ~np.isin(st, list(bad))
         df = df[keep]
         cand = cand[np.isin(cand.index, df.index)]
@@ -493,11 +567,16 @@ def prepare(cid, row, master_all=None):
     s_need = np.sqrt(10.0 / (4 * np.pi * max(lam_med, 1e-6)))
     if s_need > s_pix:
         s_pix = float(min(s_need, npix / 8))
-    zones = {"inner": (1.5 * rt, min(4 * rt, 0.9 * R)), "outer": (min(4 * rt, 0.9 * R), 0.9 * R),
-             "all": (1.5 * rt, 0.9 * R)}
+    Rt = min(R, TEST_RMAX)
+    zones = {"inner": (1.5 * rt, min(4 * rt, 0.9 * Rt)), "outer": (min(4 * rt, 0.9 * Rt), 0.9 * Rt),
+             "all": (1.5 * rt, 0.9 * Rt)}
+    if R > Rt + 0.5:
+        zones["far"] = (0.9 * Rt, 0.9 * R)
     return dict(df=df, R=R, rt=rt, d=d, sig0=sig0, pm0=pm0, masks=masks, mids=mids, med=med, wid=wid,
+                drift=dict(corrected=use_drift, max_pm_drift=round(drift, 3), max_distance_change=round(ddist, 3),
+                           note=why),
                 cand=cand, controls=controls, npix=npix, edges=edges, pix=pix, X=X, Y=Y, RR=RR,
-                inside=inside, s_pix=s_pix, build=build, zones=zones)
+                inside=inside, s_pix=s_pix, build=build, zones=zones, Rt=Rt)
 
 
 def analyze(cid, master_row, make_plots=True, master_all=None):
@@ -565,8 +644,9 @@ def analyze(cid, master_row, make_plots=True, master_all=None):
     tail_stars = cand[in_tail]
 
     # ---- shape measurements (cluster and each control) --------------------
-    shape_real = shape_metrics(cand["x"].to_numpy(), cand["y"].to_numpy(), X, Y, lam, inside, rt, R)
-    shape_ctrl = [shape_metrics(c["x"].to_numpy(), c["y"].to_numpy(), X, Y, lc, inside, rt, R)
+    Rt = P["Rt"]
+    shape_real = shape_metrics(cand["x"].to_numpy(), cand["y"].to_numpy(), X, Y, lam, inside, rt, Rt)
+    shape_ctrl = [shape_metrics(c["x"].to_numpy(), c["y"].to_numpy(), X, Y, lc, inside, rt, Rt)
                   for c, (Hc, lc, Sc) in zip(controls, ctrl_maps)]
 
     # ---- verdict ------------------------------------------------------------
@@ -583,6 +663,10 @@ def analyze(cid, master_row, make_plots=True, master_all=None):
         field_in_rt=round(R / rt, 2),
         masked_neighbours=[dict(id=m[0], x=round(m[1], 3), y=round(m[2], 3), r=round(m[3], 3)) for m in masks],
         small_field=bool(0.9 * R < 3 * rt),      # field reaches < 3 r_t: tail search limited
+        field_version="v1" if _V3 is None or cid not in _V3.index else str(_V3.loc[cid, "source"]),
+        test_radius_deg=round(Rt, 2),
+        tail_sig_far=(res_z.get("far") or {}).get("sig"), tail_pa_far=(res_z.get("far") or {}).get("pa"),
+        orbit_following=P["drift"],
         smoothing_deg=round(s_pix * pix, 3), n_field=int(len(df)), n_candidates=int(len(cand)),
         n_inside_rt=n_in, bg_inside_rt=round(bg_in, 1),
         xt_excess=round(xt_excess, 1), xt_sig=round(float(xt_sig), 2), xt_control_sig=ctrl_xt,

@@ -40,6 +40,15 @@ Switches that need NO network (work-queue Q15, Gaia DR4 readiness):
                              the dr4 row is a GUESS until DR4 is actually out.
     --all                    full census: every master-table cluster not yet downloaded,
                              written to ~/GaiaData/gaia_fields (or $TIDAL_EXTRA_FIELDS)
+    --v3                     the ideal search sizes (plan_search_size.py ->
+                             catalogs/field_plan_v3.csv): every "v3" field, whole, with its own
+                             radius, motion window, tile level and tiles per request, written
+                             to ~/GaiaData/fields_v3 (or $TIDAL_FIELDS_V3)
+
+Since 2026-10-23 this file needs no astropy: Smart App Control on this PC blocks part of
+astropy, which also takes astropy_healpix and pyvo with it. The sky tiles come from
+skymath.py (checked against Gaia's own tile numbers by check_skymath.py) and the queries
+are plain HTTP POSTs to the server's synchronous TAP endpoint, answered as CSV.
 """
 import json
 import socket
@@ -52,10 +61,13 @@ from pathlib import Path
 
 socket.setdefaulttimeout(900)          # a dead connection must fail, not hang
 
+import io
+
 import numpy as np
 import pandas as pd
-import astropy.units as u
-from astropy_healpix import HEALPix
+import requests
+
+import skymath
 
 HERE = Path(__file__).parent
 FIELDS = HERE / "gaia_fields"
@@ -63,9 +75,13 @@ FIELDS = HERE / "gaia_fields"
 # compressed (and ~10 GB of raw chunks), too much for the synced OneDrive folder and for
 # GitHub. With --all they go to a local, unsynced folder instead; step 3 reads both places.
 EXTRA_FIELDS = Path(__import__("os").environ.get("TIDAL_EXTRA_FIELDS", str(Path.home() / "GaiaData" / "gaia_fields")))
+FIELDS_V3 = Path(__import__("os").environ.get("TIDAL_FIELDS_V3", str(Path.home() / "GaiaData" / "fields_v3")))
 ALL = "--all" in sys.argv
+V3 = "--v3" in sys.argv
 if ALL:
     FIELDS = EXTRA_FIELDS
+if V3:
+    FIELDS = FIELDS_V3
 MASTER = HERE / "catalogs" / "master_clusters.csv"
 LOG = FIELDS / "query_log.txt"
 
@@ -115,7 +131,7 @@ for _a in sys.argv[1:]:      # --tiles N : smaller requests for very crowded fie
         TILES_PER_QUERY = int(_a.split("=", 1)[1])
 G_LIMIT = 20.5
 WORKERS = 3                  # clusters downloaded at the same time
-SYNC = "--sync" in sys.argv  # direct (synchronous) queries instead of queued jobs
+SYNC = "--sync" in sys.argv  # kept so old command lines still work; every query is synchronous now
 # --skip-failed: after 2 failed tries, give up on that request and record its
 # sky tiles as MISSING (step 3 then masks them). Used for 47 Tuc, whose field
 # overlaps the Small Magellanic Cloud: those few tiles hold millions of stars
@@ -137,6 +153,12 @@ def log(msg):
 
 def targets():
     m = pd.read_csv(MASTER)
+    if V3:
+        plan = pd.read_csv(HERE / "catalogs" / "field_plan_v3.csv")
+        plan = plan[plan["source"] == "v3"][["id", "radius_deg", "pm_box", "level", "tiles_per_query", "expected_stars"]]
+        t = m.drop(columns=["field_radius_deg", "pm_box"]).merge(plan, on="id")
+        t = t.rename(columns={"radius_deg": "field_radius_deg"})
+        return t.sort_values("expected_stars")            # small fields first
     if ALL:
         # every cluster in the master table that is not already in the first 63 fields
         done = {p.name.replace("_field.json", "") for p in (HERE / "gaia_fields").glob("*_field.json")}
@@ -152,14 +174,57 @@ def targets():
     return order
 
 
-def tile_ranges(ra0, dec0, radius):
-    hp = HEALPix(nside=2 ** LEVEL, order="nested")
-    pix = np.sort(hp.cone_search_lonlat(ra0 * u.deg, dec0 * u.deg, radius=radius * u.deg))
-    return pix
+def tile_ranges(ra0, dec0, radius, level=None):
+    return np.sort(skymath.cone_tiles(LEVEL if level is None else level, ra0, dec0, radius))
 
 
-def chunk_query(pixels, pm0, box):
-    fac = 2 ** 35 * 4 ** (12 - LEVEL)
+def run_sync(query, maxrec=5_000_000):
+    """One synchronous TAP query, answered as CSV (no pyvo/astropy needed)."""
+    r = requests.post(f"{TAP_URL}/sync", timeout=900,
+                      data=dict(REQUEST="doQuery", LANG="ADQL", QUERY=query, FORMAT="csv",
+                                RESPONSEFORMAT="csv", MAXREC=maxrec))
+    if r.status_code != 200 or "csv" not in r.headers.get("content-type", ""):
+        import re
+        msg = re.findall(r"<INFO[^>]*>(.*?)</INFO>", r.text, re.S)
+        raise RuntimeError(f"HTTP {r.status_code}: {(msg[0] if msg else r.text[:300]).strip()[:200]}")
+    df = pd.read_csv(io.StringIO(r.text))
+    if len(df) >= maxrec:
+        raise RuntimeError("result truncated at MAXREC - use fewer tiles per request")
+    return df
+
+
+def fetch_tiles(cid, tiles, level, pm0, box, f, label, n_try):
+    """One request for these tiles, cached in file f. The server stops a synchronous
+    query after ~20 s, and in crowded fields near the disc even a few level-6 tiles take
+    longer (it reads every star in them before the motion cut). A request that times
+    out is split: each tile into its 16 sub-tiles two levels down, asked for in 8
+    smaller requests, and so on down to level 12 if needed."""
+    if f.exists():
+        return pd.read_csv(f)
+    for attempt in range(n_try):
+        try:
+            t0 = time.time()
+            df = run_sync(chunk_query(tiles, pm0, box, level))
+            df.to_csv(f, index=False)
+            log(f"[{cid}]   request {label}: {len(df):,} stars in {time.time() - t0:.0f}s")
+            return df
+        except Exception as e:
+            if "timed out" in str(e) and level <= 10:
+                kids = np.sort(np.concatenate([np.arange(16 * int(t), 16 * int(t) + 16) for t in tiles]))
+                groups = np.array_split(kids, min(8, len(kids)))
+                log(f"[{cid}]   request {label} timed out: splitting it into {len(groups)} requests at level {level + 2}")
+                parts = [fetch_tiles(cid, g, level + 2, pm0, box, f.with_name(f"{f.stem}_{j}.csv"),
+                                     f"{label}.{j + 1}", n_try) for j, g in enumerate(groups)]
+                df = pd.concat(parts, ignore_index=True)
+                df.to_csv(f, index=False)
+                return df
+            log(f"[{cid}]   request {label} attempt {attempt + 1} failed: {e!r}"[:300])
+            time.sleep(30 * (attempt + 1))
+    raise RuntimeError(f"{cid}: request {label} failed {n_try} times")
+
+
+def chunk_query(pixels, pm0, box, level=None):
+    fac = 2 ** 35 * 4 ** (12 - (LEVEL if level is None else level))
     ranges, s, e = [], pixels[0], pixels[0]
     for p in pixels[1:]:
         if p == e + 1:
@@ -181,57 +246,38 @@ def ang_dist(ra0, dec0, ra, dec):
 
 
 def fetch_cluster(row):
-    import pyvo
     cid = row.id
     out = FIELDS / f"{cid}_field.csv.gz"
     meta = FIELDS / f"{cid}_field.json"
     pm0, box, radius = (row.pmra, row.pmdec), row.pm_box, row.field_radius_deg
+    level = int(getattr(row, "level", LEVEL))
+    per_query = int(getattr(row, "tiles_per_query", TILES_PER_QUERY))
     plan = dict(ra=row.ra, dec=row.dec, radius_deg=radius, pm0=list(pm0), pm_box=box,
-                g_limit=G_LIMIT, level=LEVEL, table=TABLE, tap=TAP_URL)
+                g_limit=G_LIMIT, level=level, table=TABLE, tap=TAP_URL)
     if out.exists() and meta.exists() and json.loads(meta.read_text()) == plan:
         log(f"[{cid}] already done")
         return cid, "cached"
     # the per-chunk cache is only valid for one exact query plan
-    cdir = FIELDS / cid / (f"r{radius:.2f}_box{box}" + ("" if TILES_PER_QUERY == 12 else f"_t{TILES_PER_QUERY}")
-                           + ("" if LEVEL == 6 else f"_L{LEVEL}"))
+    cdir = FIELDS / cid / (f"r{radius:.2f}_box{box}" + ("" if per_query == 12 else f"_t{per_query}")
+                           + ("" if level == 6 else f"_L{level}"))
     cdir.mkdir(parents=True, exist_ok=True)
-    pix = tile_ranges(row.ra, row.dec, radius)
-    chunks = [pix[i:i + TILES_PER_QUERY] for i in range(0, len(pix), TILES_PER_QUERY)]
+    pix = tile_ranges(row.ra, row.dec, radius, level)
+    chunks = [pix[i:i + per_query] for i in range(0, len(pix), per_query)]
     log(f"[{cid}] radius {radius:.2f} deg, PM box +-{box} around ({pm0[0]:.3f},{pm0[1]:.3f}), "
-        f"{len(pix)} tiles in {len(chunks)} requests")
-    svc = pyvo.dal.TAPService(TAP_URL)
+        f"{len(pix)} level-{level} tiles in {len(chunks)} requests")
     parts, missing = [], []
     for k, ch in enumerate(chunks):
         f = cdir / f"chunk_{k:03d}.csv"
-        if f.exists():
-            parts.append(pd.read_csv(f)); continue
-        n_try = 2 if SKIP_FAILED else 6
-        for attempt in range(n_try):
-            try:
-                t0 = time.time()
-                if SYNC:
-                    # direct query: used when the server's job queue jams
-                    # (27 Sep 2026: async jobs sat queued while sync answered in 2 s)
-                    rs = svc.run_sync(chunk_query(ch, pm0, box), maxrec=5_000_000)
-                    if str(getattr(rs, "query_status", "OK")).upper() == "OVERFLOW":
-                        raise RuntimeError("result truncated (OVERFLOW) - use fewer tiles per request")
-                    t = rs.to_table()
-                else:
-                    t = svc.run_async(chunk_query(ch, pm0, box), maxrec=20_000_000).to_table()
-                df = t.to_pandas()
-                df.to_csv(f, index=False)
-                parts.append(df)
-                log(f"[{cid}]   request {k + 1}/{len(chunks)}: {len(df):,} stars in {time.time() - t0:.0f}s")
-                break
-            except Exception as e:
-                log(f"[{cid}]   request {k + 1} attempt {attempt + 1} failed: {e!r}"[:300])
-                time.sleep(30 * (attempt + 1))
-        else:
-            if SKIP_FAILED:
-                missing.extend(int(t) for t in ch)
-                log(f"[{cid}]   request {k + 1}: SKIPPED, tiles {list(map(int, ch))} recorded as missing")
-                continue
-            raise RuntimeError(f"{cid}: request {k + 1} failed 6 times")
+        # always the direct (synchronous) query: the server's async job queue
+        # jammed on 27 Sep and 20 Oct 2026, while sync requests answered in seconds
+        try:
+            parts.append(fetch_tiles(cid, ch, level, pm0, box, f, f"{k + 1}/{len(chunks)}",
+                                     2 if SKIP_FAILED else 6))
+        except RuntimeError:
+            if not SKIP_FAILED:
+                raise
+            missing.extend(int(t) for t in ch)
+            log(f"[{cid}]   request {k + 1}: SKIPPED, tiles {list(map(int, ch))} recorded as missing")
     df = pd.concat(parts, ignore_index=True).drop_duplicates("source_id")
     df["r_deg"] = ang_dist(row.ra, row.dec, df["ra"].to_numpy(), df["dec"].to_numpy())
     df = df[df["r_deg"] <= radius].copy()
@@ -240,7 +286,7 @@ def fetch_cluster(row):
     meta.write_text(json.dumps(plan), encoding="utf-8")
     if missing:          # separate file so the plan comparison above stays exact
         (FIELDS / f"{cid}_missing_tiles.json").write_text(
-            json.dumps(dict(level=LEVEL, tiles=sorted(missing))), encoding="utf-8")
+            json.dumps(dict(level=level, tiles=sorted(missing))), encoding="utf-8")
     elif (FIELDS / f"{cid}_missing_tiles.json").exists():
         # a retry (e.g. --level=8) got every tile: the old missing-tile list no longer applies
         (FIELDS / f"{cid}_missing_tiles.json").unlink()

@@ -38,9 +38,11 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import astropy.units as u
-from astropy.coordinates import (SkyCoord, Galactocentric, ICRS,
-                                 CartesianDifferential, CartesianRepresentation)
+
+# astropy.coordinates did this until Oct 2026; Smart App Control on this PC now blocks
+# part of astropy, so skymath.py does the same sums in numpy (check_skymath.py compares
+# them with the astropy-made catalogue: orbit PAs agree to 0.002 deg, median)
+import skymath
 
 HERE = Path(__file__).parent
 CAT = HERE / "catalogs"
@@ -115,31 +117,12 @@ def reflex_corrected(row):
     """Remove the Sun's motion: what PM would an observer at the Sun's
     position but AT REST relative to the Galaxy see? That is the direction
     the cluster moves along its orbit (gala's reflex_correct, done by hand)."""
-    c = SkyCoord(ra=row.ra * u.deg, dec=row.dec * u.deg, distance=row.R_sun * u.kpc,
-                 pm_ra_cosdec=row.pmra * u.mas / u.yr, pm_dec=row.pmdec * u.mas / u.yr,
-                 radial_velocity=row.rv * u.km / u.s, frame="icrs")
-    gc_frame = Galactocentric()                               # astropy v4.0 defaults
-    g = c.transform_to(gc_frame)
-    rest = Galactocentric(galcen_distance=gc_frame.galcen_distance, z_sun=gc_frame.z_sun,
-                          roll=gc_frame.roll,
-                          galcen_v_sun=CartesianDifferential([0, 0, 0] * u.km / u.s))
-    rep = g.data.without_differentials()
-    dif = g.data.differentials["s"]
-    g0 = SkyCoord(rep.with_differentials(dif), frame=rest)
-    back = g0.transform_to(ICRS())
-    return float(back.pm_ra_cosdec.to_value(u.mas / u.yr)), float(back.pm_dec.to_value(u.mas / u.yr))
+    return skymath.reflex_corrected_pm(row.ra, row.dec, row.R_sun, row.pmra, row.pmdec, row.rv)
 
 
 def gc_direction_pa(row):
     """PA of the Galactic Centre as seen from the cluster, projected on the sky."""
-    c = SkyCoord(ra=row.ra * u.deg, dec=row.dec * u.deg, distance=row.R_sun * u.kpc)
-    gcen = SkyCoord(Galactocentric(x=0 * u.kpc, y=0 * u.kpc, z=0 * u.kpc)).transform_to(ICRS())
-    # unit vectors in the tangent plane at the cluster
-    ra, dec = np.radians(row.ra), np.radians(row.dec)
-    e_east = np.array([-np.sin(ra), np.cos(ra), 0.0])
-    e_north = np.array([-np.sin(dec) * np.cos(ra), -np.sin(dec) * np.sin(ra), np.cos(dec)])
-    v = (gcen.cartesian.xyz - c.cartesian.xyz).to_value(u.kpc)
-    return pa_of(v @ e_east, v @ e_north)
+    return skymath.gc_direction_pa(row.ra, row.dec, row.R_sun)
 
 
 def query_plan(row):
@@ -241,6 +224,19 @@ def main():
         ov2 = json.loads(ov2_path.read_text(encoding="utf-8"))
         df["field_radius_deg"] = [ov2.get(i, r) for i, r in zip(df["id"], df["field_radius_deg"])]
     df["pm_box"] = [p[1] for p in plan]
+    # Fourth pass (2026-10-23): the ideal search sizes from plan_search_size.py. For the
+    # clusters in the study, catalogs/field_plan_v3.csv sets the radius and motion window
+    # and says which clusters are in the study at all (too little data: removed).
+    v3_path = CAT / "field_plan_v3.csv"
+    if v3_path.exists():
+        v3 = pd.read_csv(v3_path).set_index("id")
+        v3 = v3[v3.index.isin(df["id"])]
+        use = df["id"].map(v3["source"]).eq("v3")
+        df.loc[use, "field_radius_deg"] = df.loc[use, "id"].map(v3["radius_deg"])
+        df.loc[use, "pm_box"] = df.loc[use, "id"].map(v3["pm_box"])
+        df["in_study"] = df["id"].map(v3["in_study"]).fillna(False).astype(bool)
+        df["study_status"] = df["id"].map(v3["status"]).fillna("not named in a tail paper")
+        df["field_source"] = df["id"].map(v3["source"]).fillna("none")
     df["feasibility"] = [feasibility(r) for r in df.itertuples()]
     df["own24"] = df["id"].isin(OWN24)
     df["calibrator"] = df["id"].isin(CALIBRATORS)
@@ -264,6 +260,7 @@ def main():
             "MF_slope", "dMF_slope", "r_c_pc", "r_hl_pc", "r_hm_pc", "r_t_pc", "r_t_deg",
             "r_hl_deg", "filling", "trh_gyr", "sig0", "A_rot", "dA_rot", "P_rot", "feh", "ebv",
             "field_radius_deg", "pm_box", "feasibility", "own24", "calibrator",
+            "in_study", "study_status", "field_source",
             "starstream", "Mdot", "Mdot_up", "Mdot_lo", "mdot_frac_per_gyr",
             "our_vsig_peak", "our_vsig_peak_err", "our_quality", "our_rotation_detected",
             "our_dyn_age", "our_age_gyr"]

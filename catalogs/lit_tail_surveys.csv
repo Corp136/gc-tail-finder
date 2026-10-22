@@ -1,0 +1,88 @@
+cluster,source,result,extent_deg,note
+NGC288,Sollima2020,tails,5,Gaia DR2 5-deg fields; tails reach the field border
+NGC2298,Sollima2020,tails,5,reaches the 5-deg border
+NGC5139,Sollima2020,tails,10,about 10 deg on both sides
+NGC5904,Sollima2020,tails,,detected; extent not measured here
+NGC6341,Sollima2020,tails,5,reaches the 5-deg border
+NGC6362,Sollima2020,tails,,inner contours elongated towards the Galactic centre
+NGC7099,Sollima2020,tails,10,about 10 deg on both sides
+NGC1851,Sollima2020,none,,
+NGC1904,Sollima2020,none,,
+NGC2808,Sollima2020,none,,
+NGC3201,Sollima2020,none,,2 sigma hint only
+NGC4590,Sollima2020,none,,
+NGC5272,Sollima2020,none,,
+NGC5897,Sollima2020,none,,
+NGC6205,Sollima2020,none,,
+NGC6752,Sollima2020,none,,2 sigma hint only
+NGC7078,Sollima2020,none,,
+NGC7089,Sollima2020,none,,
+NGC288,Wang2026,tails,,DESI Legacy Surveys g<24; G1
+Whiting1,Wang2026,tails,,G1; along the orbit
+NGC1261,Wang2026,tails,,G1; partly towards the Galactic centre
+NGC1904,Wang2026,tails,,G1; not aligned with the orbit
+NGC4147,Wang2026,tails,,G1; not aligned with the orbit
+NGC5466,Wang2026,tails,,G1; aligned with the orbit
+NGC5897,Wang2026,tails,,G1
+Ter7,Wang2026,tails,,G1
+Arp2,Wang2026,tails,,G1
+Ter8,Wang2026,tails,,G1
+Pal13,Wang2026,tails,,G1
+NGC7492,Wang2026,tails,,G1; partly towards the Galactic centre
+NGC362,Wang2026,envelope,,G2
+NGC1851,Wang2026,envelope,,G2
+NGC4590,Wang2026,envelope,,G2
+NGC5053,Wang2026,envelope,,G2
+NGC6229,Wang2026,envelope,,G2
+NGC6341,Wang2026,envelope,,G2
+NGC6864,Wang2026,envelope,,G2
+NGC6981,Wang2026,envelope,,G2
+NGC7089,Wang2026,envelope,,G2
+NGC5024,Wang2026,none,,G3
+NGC5272,Wang2026,none,,G3
+NGC5634,Wang2026,none,,G3
+NGC5904,Wang2026,none,,G3
+NGC6205,Wang2026,none,,G3
+NGC7099,Wang2026,none,,G3
+Pal12,Wang2026,none,,G3
+NGC6205,Kuzma2025,tails,5,Pristine-Gaia synthetic photometry; 5-deg fields; new and tentative
+NGC6218,Kuzma2025,tails,5,new and tentative
+NGC6752,Kuzma2025,tails,5,new and tentative
+NGC6934,Kuzma2025,tails,5,new and tentative
+NGC6101,Kuzma2025,envelope,5,new and tentative
+NGC6541,Kuzma2025,envelope,5,new and tentative
+NGC104,Kuzma2025,none,5,no continuous structure beyond the Jacobi radius
+NGC362,Kuzma2025,extended,5,tail or envelope (label only in their Fig. 5)
+NGC1261,Kuzma2025,extended,5,tail or envelope (label only in their Fig. 5)
+NGC1851,Kuzma2025,extended,5,tail or envelope (label only in their Fig. 5)
+NGC1904,Kuzma2025,extended,5,tail or envelope (label only in their Fig. 5)
+NGC2808,Kuzma2025,extended,5,tail or envelope (label only in their Fig. 5)
+NGC3201,Kuzma2025,extended,5,tail or envelope (label only in their Fig. 5)
+NGC5272,Kuzma2025,extended,5,tail or envelope (label only in their Fig. 5)
+NGC6341,Kuzma2025,extended,5,tail or envelope (label only in their Fig. 5)
+NGC6362,Kuzma2025,extended,5,tail or envelope (label only in their Fig. 5)
+NGC6397,Kuzma2025,extended,5,tail or envelope (label only in their Fig. 5)
+NGC6584,Kuzma2025,extended,5,tail or envelope (label only in their Fig. 5)
+NGC6981,Kuzma2025,extended,5,tail or envelope (label only in their Fig. 5)
+NGC7078,Kuzma2025,extended,5,tail or envelope (label only in their Fig. 5)
+NGC7089,Kuzma2025,extended,5,tail or envelope (label only in their Fig. 5)
+NGC7099,Kuzma2025,extended,5,tail or envelope (label only in their Fig. 5)
+NGC288,PiattiCarballoBello2020,tails,,compilation group G1
+NGC362,PiattiCarballoBello2020,tails,,compilation group G1
+AM4,PiattiCarballoBello2020,none,,compilation group G3
+NGC1904,Zhang2022,envelope,,DECam; no tails in their 9 outer-halo clusters
+NGC6981,Zhang2022,envelope,,DECam; no tails in their 9 outer-halo clusters
+Whiting1,Zhang2022,none,,projected on the Sagittarius stream
+NGC7492,Zhang2022,none,,projected on the Sagittarius stream
+NGC7492,Navarrete2017,tails,3.5,Pan-STARRS1; about 1.5 kpc
+NGC1261,Kuzma2018,envelope,5,envelope plus a possible tail about 5 deg long
+NGC7089,Kuzma2016,envelope,2,envelope to nearly 2 deg (deep DECam)
+NGC6355,Piatti2024,tails,,surviving tidal tails around a bulge cluster (arXiv:2405.01485)
+Pal1,NiedersteOstholt2010,tails,1,SDSS; tails about 1 deg
+Pal14,Sollima2011,tails,,deep photometry; S-shaped tails
+Pal15,Myeong2017,tails,,deep photometry; tails
+Eridanus,Myeong2017,tails,,deep photometry; tails
+NGC2298,Balbinot2011,tails,,deep photometry
+NGC6809,Piatti2021,none,0.3,deep DECam; small excesses within 0.32 deg only
+NGC6266,Kundu2021,envelope,,107 extra-tidal candidates in a symmetric envelope
+NGC6397,Kundu2021,tails,,leading and trailing arms from 120 candidates
