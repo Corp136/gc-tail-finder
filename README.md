@@ -110,6 +110,18 @@ tail stars, against 50% before (M30: 29% → 80%; M2: 33% → 73%). Many of the 
 crowded fields towards the bulge and carry a warning. Per-cluster numbers are in
 `results/tail_summary.csv` and `results/tails/<cluster>.json`.
 
+## Filtered stars (for your own analyses)
+
+`data/filtered_stars_v3/` holds, for each of the 76 clusters, every star that passed step 3's
+cuts: 1.43 million stars in total, about 100 MB. `<cluster>_filtered.csv.gz` has the Gaia
+columns plus each star's offset from the cluster centre, its distance in tidal radii, its
+direction, its zone (inside the tidal radius, halo ring, tail zone, outer), the orbit's
+expected motion and distance at that position, and `bg_density`, the number of field stars
+per square degree the fitted background expects there. `clusters.csv` has one row per
+cluster, and `README.txt` explains every column. Outside the tidal radius most of these stars
+are field stars that pass the same cuts; subtract `bg_density` to see a tail or a halo.
+Made by `export_filtered_stars.py` in the main repository.
+
 ## Running it
 
 ```
